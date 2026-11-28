@@ -1,0 +1,6 @@
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+results/
+fairway-results.zip
+toolagent_trace.jsonl

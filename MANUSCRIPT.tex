@@ -1,0 +1,116 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=20mm,top=19mm,bottom=20mm]{geometry}
+\usepackage{booktabs,graphicx,hyperref}
+\hypersetup{hidelinks,pdftitle={Where long requests wait in Fairway},pdfsubject={Independent measurement study}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\textfloatsep}{9pt}
+\newcommand{\src}[2]{\href{#1}{#2}}
+\newcommand{\labfile}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+{\small Independent measurement study\hfill Review draft, November 2026}\par
+{\LARGE\bfseries Where long requests wait in Fairway}\par
+{\large First-chunk reservations in timestamped Mooncake replays}\par
+
+\textbf{Abstract.} We measure when reserving a first prefill chunk for the oldest waiting request changes latency in a cache-aware scheduler. In 40 paired runs on a Tesla T4, direct bypass occupied 17.00 of 415.27 seconds of blocked-head batch time. A further 11.79 seconds went to running requests that had previously overtaken the head. Across long requests, 81.1\% of first-dispatch wait elapsed behind an older queued request. The reservation never activated in either new trace window. In the first remeasurement of three historical windows it advanced two specific requests by 4.83 and 1.12 seconds while adding 65.0 and 66.8 request-seconds, respectively, to short-request time to first token. The results identify a workload-dependent tradeoff and distinguish elapsed exposure to an overtake from the dispatch time recovered by changing policy.
+
+\section{Question and scheduling mechanism}
+When does repeatedly passing the oldest request account for enough of its waiting time to justify delaying other requests? Fairway merges a cache- and age-ranked lane with an age-ordered lane. It charges the lanes by uncached work and resets their counters each step. The within-step work bound in the original paper depends on the oldest request's work and the fast-lane weight. Admission also needs residual token budget, a slot and KV capacity \cite{fairway}. An oversized request can therefore remain at the head over successive steps.
+
+Our experimental reservation activates after four bypass steps when the head needs at least four times the residual waiting budget and its planned first chunk would be smaller than the grant. It moves that request forward enough to assign up to 64 tokens. Prior running work retains priority. The guard may subsequently change the composition of multiple batches. We compare whole request trajectories to measure the resulting tradeoff.
+
+\section{Replays and clocks}
+We fixed two timestamp-sorted Mooncake tool-agent windows, at offsets 4,000 and 12,000, before inspecting their GPU results \cite{mooncake}. Each has eight warmup requests followed by 48 measured IDs. We preserved trace-prefix identities using deterministic synthetic token IDs, divided prompt and trace-block lengths by four, and capped prompts at 10,240 tokens. We replayed nominal and doubled arrival rates. Each policy started with the same warmup and a cleared prefix cache. The comparisons used FCFS, k-LPM at 8, Fairway at weights 4 and 6, and the weight-4 reservation. A second repeat reversed the policy order within each condition. The 1,920 observations represent 96 distinct measured IDs. There were 13 and six long prompts, respectively, at the fixed 2,048-token cutoff.
+
+A single Colab Tesla T4 ran Qwen2.5-1.5B-Instruct, vLLM 0.16.0, FP16 eager execution, prefix caching, chunked prefill, a 512-token step budget, at most 16 running sequences, and one output token. We sampled a monotonic clock at successful scheduler enqueue, native scheduler return before batch execution, and synchronous engine-step return. First-dispatch latency runs from intended arrival to the first positive allocation. TTFT ends when the harness observes the first output token. Clock values include host overhead.
+
+\clearpage
+\section{Where the time went}
+For each request we partitioned arrival-to-dispatch wait into ingestion lag, residence behind an older queued request, full-budget running batches at the head, direct-bypass batches at the head, and other head time. Age ties use the trace ID. A request can be dispatched before ever reaching the head. The offline audit reconstructed the age-ordered queue from enqueue and dispatch boundaries, checked it against each snapshot, and reconciled all five components to measured wait within $10^{-6}$ ms per request. Across requests these are request-seconds. For blocked-head batch time, each batch is counted once.
+
+\begin{center}
+\includegraphics[width=.95\linewidth]{results/t4-paired/wait-components.png}
+\end{center}
+{\small\textbf{Figure 1.} Fairway/4 across both repeats. Each bar is weighted by the total first-dispatch wait of its own cohort. The right panel conditions on reaching at least four bypasses. A qualifying request can still start on the next ordinary decision.}\par
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Window and rate & Long max start (s) & Short median TTFT (s) & Hit median TTFT (s)\\
+\midrule
+4,000, original & 77.001--77.060 & 2.310--2.315 & 3.103--3.129\\
+4,000, doubled  & 79.891--79.912 & 4.490--4.497 & 5.337--5.344\\
+12,000, original & 23.640--23.684 & 1.815--1.819 & 2.149--2.150\\
+12,000, doubled  & 26.535--26.698 & 2.940--2.950 & 2.976--2.992\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table 1.} Default Fairway, observed two-repeat ranges. Every primary request had a cache hit. Long-cohort nearest-rank p99 equals the maximum in each case.}\par
+
+Default Fairway's oldest request was bypassed in 66 batches (17.000 s) and waited through 700 batches in which running work consumed the budget (398.268 s). In 24 bypass batches every overtaker shared the head's offered timestamp. The two policies with weight 4 made identical admission and chunk decisions in all eight blocks. Across the 76 long-request observations, 1,915.782 of 2,362.486 request-seconds were spent before reaching the head, 387.627 in full-running-budget head batches, 17.000 in bypass, 14.958 on ingestion, and 27.120 in other head time.
+
+Fairway/6 reduced maximum bypass counts at offset 12,000 and left them unchanged at 4,000. k-LPM had faster short median TTFT than Fairway/4 in all four comparisons at offset 12,000 and slower medians in all four at 4,000. FCFS eliminated bypass but raised short median TTFT by 0.913--10.732 s. Case counts, request-level matches, cache-hit membership and per-repeat differences are provided with the raw logs.
+
+\clearpage
+\section{What a reservation changed}
+The earlier pilot saw reservations for two request IDs. We remeasured all three original offsets at their original rate with both weight-4 policies. This follow-up was selected with knowledge of the pilot outcomes and is analyzed separately. In the first repeat, default Fairway reproduced the pilot's 35 bypass and 262 full-budget head steps. The two causes occupied 10.277 and 128.724 s, respectively. Thus bypass accounted for 7.4\% of 139.001 s of blocked-head batch time in these runs. The archived pilot itself lacks per-step clocks.
+
+% RETRO_START
+All six blocks completed, yielding 576 observations of 144 distinct requests. The final pair ran together in a replacement free T4 session.
+\begin{center}\small
+\begin{tabular}{rrlrrrr}
+\toprule
+Offset & Repeat & Reserved ID & Start gain & Short cost & Long cost & Ratio\\
+\midrule
+0 & 1 & \labfile{trace_00010} & 4.833 & +64.997 & +8.958 & 13.4\\
+0 & 2 & \labfile{trace_00010} & 5.410 & +32.754 & -21.372 & 6.1\\
+16,000 & 1 & \labfile{trace_16028} & 1.117 & +66.771 & +0.224 & 59.8\\
+16,000 & 2 & \labfile{trace_16028} & 1.114 & +66.729 & -0.340 & 59.9\\
+\bottomrule
+\end{tabular}\end{center}
+{\small\textbf{Table 2.} Each row with an activation gives the target's earlier first dispatch (s), summed guard-minus-default TTFT for all other short and long requests (request-s), and short cost divided by start gain. There were 33 other short and 14 other long requests at offset 0; the corresponding counts at 16,000 were 44 and three. Offset 8,000 had zero activations in either repeat.}\par
+
+For an operator who trades only these two endpoints, equal weight per request-second favors default Fairway in every active comparison. The ratio gives the break-even weight of a second of earlier first dispatch for the target relative to one second of short-request TTFT. An operator concerned with all users would also include the other long requests. Across the four activations, targets started 12.474 s earlier in total, other short TTFT rose by 231.252 request-s and other long TTFT fell by 12.531 request-s. The pooled two-endpoint break-even was 18.5. Even at offset 0, the long maximum rose slightly in one repeat and fell in the other.
+% RETRO_END
+
+\section{Admission history and continued service}
+A running request can itself have passed the head at an earlier step. We reconstructed the running set using first-dispatch and first-token times and checked the set size against the engine's running-slot counter. For each later-ranked active request we verified that the focal head was waiting at its admission. We reserved a mixed category for steps with active requests on both sides of the head in age order. None occurred in the primary default-policy full-budget head batches. All matched FCFS controls had zero direct bypass or later-ranked running exposure.
+
+Of the 398.268 s occupied by full running work in the primary default runs, 386.482 s arose in batches whose running requests all ranked earlier. In the other 11.786 s (56 batches), every running request had overtaken the head. In 52 of those batches the running work had strictly later arrival times. Adding direct and continuing exposure gives 28.786 s, 6.93\% of blocked-head batch time or 1.22\% of total long-request wait. Every direct-bypass batch exhausted its token budget.
+
+For \labfile{trace_00010} in the first retrospective repeat, 2.719 s of direct bypass and 3.685 s of service to earlier overtakers covered 49.5\% of its 12.926 s default wait. For \labfile{trace_16028}, the same categories covered 25.3\% of 8.507 s. They describe the history facing the request. A full batch alone cannot tell us how many tokens the head could have used, which cached blocks it would have retained, or how future batches would change. An end-to-end FCFS comparator includes all of those effects. In the primary runs the median matched Fairway-minus-FCFS first-dispatch delta for long requests was $+0.795$ s, while the median short-request TTFT delta was $-3.862$ s.
+
+\clearpage
+\section{Interpretation, prior work and reproducibility}
+The reservation can help a particular long request when cache-friendly admissions continue after its fourth bypass, it can use the residual budget, and promoting it changes later service. The primary windows contained both large prompts and fast bursts, yet the guard never activated. Whether the saved time is worth the cost requires a stated objective, including how it values one earlier first chunk against many later first tokens.
+
+VTC and DLPM track service or deficit across clients. Equinox and Duru study resource fairness across clients or agents, including KV pressure. FairInference constructs a shadow reference for token latency \cite{vtc,dlpm,equinox,duru,fairinference}. These are different fairness contracts from a request's first dispatch. Fairway already discusses carrying lane charges across steps \cite{fairway}. The useful extension for this study is the identification of continuing occupancy after overtakes. A selective debt rule would need a check that the oldest request could have used the disputed budget with the KV blocks and slots available at the time. Its predictive value and the opportunity cost across other requests remain research questions.
+
+The primary study contains two burst sequences and two repeats on one accelerator. All measured primary requests had a cached prefix. Repeated observations on the same IDs do not provide an independent population sample. Replays use synthetic token IDs, step-boundary ingestion, one output token and a fixed token rate to estimate prompt-specific patience. Fairway's paper used a larger model and GPU, profiled patience and PEEK eviction. The traces cover first-token latency in five short windows. Cold-request behavior, SLO goodput and general starvation guarantees require distinct evidence. Modern vLLM includes an optional cache-aware look-ahead window under FCFS \cite{vllm}. It is a separate candidate baseline for a future policy comparison.
+
+\textbf{Reproduction.} On a free Colab T4, run the primary notebook
+\labfile{Fairway_Paired_T4.ipynb}. For the retrospective comparison use
+\labfile{Fairway_Pilot_Timing_T4.ipynb}. Both notebooks embed the scheduler hooks and record the trace, model and environment fingerprints. Download the block ZIPs during execution. The scripts reproduce the results as follows.
+
+\begin{tabular}{@{}ll@{}}
+\labfile{analyze_fairway.py} & Paired outcomes and repeat ranges\\
+\labfile{audit_fairway_wait.py} & Queue residence and timing reconciliation\\
+\labfile{analyze_displacement.py} & Prior overtakes and matched FCFS outcomes\\
+\end{tabular}
+
+The accompanying \labfile{REPORT.md} gives the commands and links to the per-condition tables.
+
+\begingroup\small\setlength{\parskip}{0pt}
+\begin{thebibliography}{9}\setlength{\itemsep}{1pt}
+\bibitem{fairway} H. Alikhani, N. Takbir, M. Khajavi, R. Bhattacharjya, S. Abdu Jyothi and N. Dutt. \src{https://arxiv.org/abs/2611.02082}{Fairway: Load-Aware KV Cache Reuse for LLM Prefill Scheduling}. 2026.
+\bibitem{mooncake} R. Qin et al. \src{https://www.usenix.org/conference/fast25/presentation/qin}{Mooncake: Trading More Storage for Less Computation---A KVCache-centric Architecture for Serving LLM Chatbot}. FAST 2025. \src{https://github.com/kvcache-ai/Mooncake/tree/3cca71daccf2a7afb8fe3f0295358f70e3a69fdb/FAST25-release}{Pinned tool-agent trace release}.
+\bibitem{vtc} Y. Sheng et al. \src{https://arxiv.org/abs/2401.00588}{Fairness in Serving Large Language Models}.
+\bibitem{dlpm} S. Cao et al. \src{https://arxiv.org/abs/2501.14312}{Locality-aware Fair Scheduling in LLM Serving}.
+\bibitem{equinox} Z. Wei et al. \src{https://arxiv.org/abs/2508.16646}{Equinox: Holistic Fair Scheduling in Serving Large Language Models}.
+\bibitem{duru} S. Lee et al. \src{https://arxiv.org/abs/2611.23558}{Towards Fair Resource Sharing in Agentic LLM Serving}.
+\bibitem{fairinference} D. Bali et al. \src{https://arxiv.org/abs/2609.18112}{Token Latency Fairness: Performance Isolation for Multi-Tenant LLM Serving}.
+\bibitem{vllm} vLLM project. \src{https://github.com/vllm-project/vllm/blob/v0.16.0/vllm/v1/core/sched/scheduler.py}{v0.16.0 scheduler}; \src{https://github.com/vllm-project/vllm/blob/v0.34.0/vllm/config/scheduler.py}{v0.34.0 admission configuration}.
+\end{thebibliography}\endgroup
+\end{document}

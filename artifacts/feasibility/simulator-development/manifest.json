@@ -1,0 +1,421 @@
+{
+  "blocks": [
+    {
+      "block": 1,
+      "cohort": "development",
+      "offset": 0,
+      "repeat": 1,
+      "time_scale": 1.0
+    },
+    {
+      "block": 2,
+      "cohort": "development",
+      "offset": 4000,
+      "repeat": 1,
+      "time_scale": 1.0
+    },
+    {
+      "block": 3,
+      "cohort": "development",
+      "offset": 4000,
+      "repeat": 1,
+      "time_scale": 0.5
+    },
+    {
+      "block": 4,
+      "cohort": "development",
+      "offset": 8000,
+      "repeat": 1,
+      "time_scale": 1.0
+    },
+    {
+      "block": 5,
+      "cohort": "development",
+      "offset": 12000,
+      "repeat": 1,
+      "time_scale": 1.0
+    },
+    {
+      "block": 6,
+      "cohort": "development",
+      "offset": 12000,
+      "repeat": 1,
+      "time_scale": 0.5
+    },
+    {
+      "block": 7,
+      "cohort": "development",
+      "offset": 16000,
+      "repeat": 1,
+      "time_scale": 1.0
+    }
+  ],
+  "config": {
+    "attention_backend": "TRITON_ATTN",
+    "block_size": 16,
+    "budget": 512,
+    "case_timeout_seconds": 300,
+    "date": "2026-11-28",
+    "development_windows": [
+      {
+        "offset": 0,
+        "time_scales": [
+          1.0
+        ]
+      },
+      {
+        "offset": 4000,
+        "time_scales": [
+          1.0,
+          0.5
+        ]
+      },
+      {
+        "offset": 8000,
+        "time_scales": [
+          1.0
+        ]
+      },
+      {
+        "offset": 12000,
+        "time_scales": [
+          1.0,
+          0.5
+        ]
+      },
+      {
+        "offset": 16000,
+        "time_scales": [
+          1.0
+        ]
+      }
+    ],
+    "dtype": "float16",
+    "gpu": "Tesla T4",
+    "gpu_blocks": [
+      {
+        "block": 1,
+        "cohort": "ordinary",
+        "offset": 12320,
+        "repeat": 1,
+        "time_scale": 1.0
+      },
+      {
+        "block": 2,
+        "cohort": "enriched",
+        "offset": 13664,
+        "repeat": 1,
+        "time_scale": 1.0
+      },
+      {
+        "block": 3,
+        "cohort": "ordinary",
+        "offset": 18648,
+        "repeat": 1,
+        "time_scale": 1.0
+      },
+      {
+        "block": 4,
+        "cohort": "enriched",
+        "offset": 17080,
+        "repeat": 1,
+        "time_scale": 1.0
+      },
+      {
+        "block": 5,
+        "cohort": "ordinary",
+        "offset": 12320,
+        "repeat": 1,
+        "time_scale": 0.5
+      },
+      {
+        "block": 6,
+        "cohort": "enriched",
+        "offset": 13664,
+        "repeat": 1,
+        "time_scale": 0.5
+      },
+      {
+        "block": 7,
+        "cohort": "ordinary",
+        "offset": 18648,
+        "repeat": 1,
+        "time_scale": 0.5
+      },
+      {
+        "block": 8,
+        "cohort": "enriched",
+        "offset": 17080,
+        "repeat": 1,
+        "time_scale": 0.5
+      },
+      {
+        "block": 9,
+        "cohort": "enriched",
+        "offset": 17080,
+        "repeat": 2,
+        "time_scale": 0.5
+      },
+      {
+        "block": 10,
+        "cohort": "ordinary",
+        "offset": 18648,
+        "repeat": 2,
+        "time_scale": 0.5
+      },
+      {
+        "block": 11,
+        "cohort": "enriched",
+        "offset": 13664,
+        "repeat": 2,
+        "time_scale": 0.5
+      },
+      {
+        "block": 12,
+        "cohort": "ordinary",
+        "offset": 12320,
+        "repeat": 2,
+        "time_scale": 0.5
+      },
+      {
+        "block": 13,
+        "cohort": "enriched",
+        "offset": 17080,
+        "repeat": 2,
+        "time_scale": 1.0
+      },
+      {
+        "block": 14,
+        "cohort": "ordinary",
+        "offset": 18648,
+        "repeat": 2,
+        "time_scale": 1.0
+      },
+      {
+        "block": 15,
+        "cohort": "enriched",
+        "offset": 13664,
+        "repeat": 2,
+        "time_scale": 1.0
+      },
+      {
+        "block": 16,
+        "cohort": "ordinary",
+        "offset": 12320,
+        "repeat": 2,
+        "time_scale": 1.0
+      }
+    ],
+    "gpu_connection_retries": 1,
+    "gpu_development": {
+      "block": 0,
+      "cohort": "development",
+      "offset": 0,
+      "repeat": 1,
+      "time_scale": 1.0
+    },
+    "gpu_max_usable_minutes": 120,
+    "gpu_memory_utilization": 0.75,
+    "guard_after": 4,
+    "holdout_windows": [
+      {
+        "cohort": "ordinary",
+        "cold_head_hot_follower_pairs": 8,
+        "cold_heads_with_hot_followers": 3,
+        "distinct_timestamps": 4,
+        "first_timestamp_ms": 1941000,
+        "half_shared_requests": 36,
+        "last_timestamp_ms": 1949999,
+        "long_requests": 4,
+        "offset": 12320,
+        "peak_tied_arrivals": 22,
+        "span_ms": 8999
+      },
+      {
+        "cohort": "enriched",
+        "cold_head_hot_follower_pairs": 100,
+        "cold_heads_with_hot_followers": 16,
+        "distinct_timestamps": 4,
+        "first_timestamp_ms": 2130000,
+        "half_shared_requests": 24,
+        "last_timestamp_ms": 2139000,
+        "long_requests": 18,
+        "offset": 13664,
+        "peak_tied_arrivals": 21,
+        "span_ms": 9000
+      },
+      {
+        "cohort": "ordinary",
+        "cold_head_hot_follower_pairs": 64,
+        "cold_heads_with_hot_followers": 6,
+        "distinct_timestamps": 4,
+        "first_timestamp_ms": 2841000,
+        "half_shared_requests": 37,
+        "last_timestamp_ms": 2850000,
+        "long_requests": 7,
+        "offset": 18648,
+        "peak_tied_arrivals": 31,
+        "span_ms": 9000
+      },
+      {
+        "cohort": "enriched",
+        "cold_head_hot_follower_pairs": 84,
+        "cold_heads_with_hot_followers": 16,
+        "distinct_timestamps": 3,
+        "first_timestamp_ms": 2619000,
+        "half_shared_requests": 20,
+        "last_timestamp_ms": 2625000,
+        "long_requests": 16,
+        "offset": 17080,
+        "peak_tied_arrivals": 30,
+        "span_ms": 6000
+      }
+    ],
+    "length_divisor": 4,
+    "long_prompt_threshold": 2048,
+    "max_num_seqs": 16,
+    "max_prompt_tokens": 10240,
+    "meaningful_gain_ms": 100,
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "one_shot_prior_bypass_bins": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        4,
+        null
+      ]
+    ],
+    "policies": [
+      "fairway",
+      "four_bypass",
+      "feasibility"
+    ],
+    "protocol": "fairway-feasibility-2026-11-28-v1",
+    "repeats": 2,
+    "requests_per_window": 48,
+    "reserve_tokens": 64,
+    "sampling": {
+      "detokenize": false,
+      "ignore_eos": true,
+      "max_tokens": 1,
+      "temperature": 0
+    },
+    "simulator": {
+      "cache_blocks": 16384,
+      "repeats": 1,
+      "step_ms": 368
+    },
+    "switching_weighting": "target16",
+    "time_scales": [
+      1.0,
+      0.5
+    ],
+    "trace_features_sha256": "bbfef408d20aba06e165092cc3583e0887e565ddeae66be9a92a65b3469de158",
+    "trace_sha256": "48a2db1a13d3bc05e6330140c64f604ba366df20d3c9e128b5c35a01c1fa5f71",
+    "trace_url": "https://raw.githubusercontent.com/kvcache-ai/Mooncake/3cca71daccf2a7afb8fe3f0295358f70e3a69fdb/FAST25-release/traces/toolagent_trace.jsonl",
+    "vllm": "0.16.0",
+    "warmup_per_policy": 8,
+    "weight": 4,
+    "weightings": [
+      {
+        "long": 1,
+        "name": "equal",
+        "short": 1,
+        "target": 1
+      },
+      {
+        "long": 1,
+        "name": "target4",
+        "short": 1,
+        "target": 4
+      },
+      {
+        "long": 1,
+        "name": "target16",
+        "short": 1,
+        "target": 16
+      },
+      {
+        "long": 1,
+        "name": "target64",
+        "short": 1,
+        "target": 64
+      },
+      {
+        "long": 1,
+        "name": "short2",
+        "short": 2,
+        "target": 16
+      },
+      {
+        "long": 2,
+        "name": "long2",
+        "short": 1,
+        "target": 16
+      }
+    ]
+  },
+  "config_sha256": "89b25f2a0ac52646265a4e043093e933afda5918703cdf24db7b2815dc0ab273",
+  "development": true,
+  "input_sha256": {
+    "0": "ce8866cb1f44aa8d39d07aba2e18fd53bee46efe54664b8f7d1f20071b0bfa22",
+    "12000": "88f29f0247fee5656d485f3d31007c5f943b33df809a662ed5b55873cf50441c",
+    "16000": "4abac95e9db9d9e3c68ee89086f28335091af78f36162af8984f17f73bc34c87",
+    "4000": "eee571664c30d3e9ba6685af8a6633d1338e4397810e0697fded433527d5027b",
+    "8000": "1e57ab8058f19c9e4217c79685b85a3261d9e2777272683f435729320924897b"
+  },
+  "output_sha256": {
+    "0-1-r1": "19bcdb62643054900fe43fb7b137d9458706df9a9cee52d7f6ea39a0996ba8fb",
+    "12000-0.5-r1": "8d006cecac2155ec90f57443f284f581ee15f8a3812da518c019f876d219bf34",
+    "12000-1-r1": "31dcb5c53e24a86789acf2bef6afc729f2a8059bee76a929509988ad5121468a",
+    "16000-1-r1": "3d9a09200cd75adb77751e03ad9ac5e61377867f2cb2b1dae9765d36e8f4899c",
+    "4000-0.5-r1": "24494977ab7616133ea80db5fe9844f6eb798f747758810bbfb46b285588215f",
+    "4000-1-r1": "275d195f65d5a27c571f9a6cfd229737acb8aa7397e12f286df37a8def0ffab2",
+    "8000-1-r1": "559d294a8882e8d07211699272d5635839b0681ac1230882be1bbcf9fae23dfd"
+  },
+  "platform": "simulator",
+  "protocol": "fairway-feasibility-2026-11-28-v1",
+  "python": "3.14.10",
+  "saved_development": {
+    "t4-paired": {
+      "completed_cases": 40,
+      "input_sha256": {
+        "12000": "88f29f0247fee5656d485f3d31007c5f943b33df809a662ed5b55873cf50441c",
+        "4000": "eee571664c30d3e9ba6685af8a6633d1338e4397810e0697fded433527d5027b"
+      },
+      "manifest_sha256": "c7fed50557c4d371700d6c5099864ed62e4a6b24aa76464b4e7c5753c68aed66"
+    },
+    "t4-pilot-timing": {
+      "completed_cases": 12,
+      "input_sha256": {
+        "0": "ce8866cb1f44aa8d39d07aba2e18fd53bee46efe54664b8f7d1f20071b0bfa22",
+        "16000": "4abac95e9db9d9e3c68ee89086f28335091af78f36162af8984f17f73bc34c87",
+        "8000": "1e57ab8058f19c9e4217c79685b85a3261d9e2777272683f435729320924897b"
+      },
+      "manifest_sha256": "135bf6326a2ddbca4de11649a9a4978c8948046c76f5bf380c473da56def420d"
+    }
+  },
+  "simulator": {
+    "budget": 512,
+    "feasibility_after": 1,
+    "guard_after": 4,
+    "kv_blocks": 16384,
+    "max_running": 16,
+    "reserve_tokens": 64,
+    "step_ms": 368,
+    "weight": 4
+  },
+  "source_sha256": {
+    "fairway_lab.py": "435194be15b0e1c60a839bfbe6755f5af7acf0afc91a5cc86ba017d77868e88a",
+    "fairway_paired_gpu.py": "990f7c4c5376be4e3007c7ce6a33e6d4db841c3d6651d00e18a81f35169a78b7",
+    "fairway_reservation_sim.py": "4477ea77a614c7fc15b29fe447e4a7855fd109b1d29ba47e772896980a526cf1",
+    "fairway_trace_gpu.py": "556a4912c15989e31a2e70a50afad6cdc037c0449f0a2ff74dd894c16b473e48"
+  }
+}

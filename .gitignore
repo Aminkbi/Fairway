@@ -4,3 +4,8 @@ __pycache__/
 results/
 fairway-results.zip
 toolagent_trace.jsonl
+
+# Historical notebooks are generated on demand by the corresponding builders.
+/Fairway_Lab.ipynb
+/Fairway_Paired_T4.ipynb
+/Fairway_Pilot_Timing_T4.ipynb

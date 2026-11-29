@@ -1,0 +1,2 @@
+platform,cohort,offset,time_scale,repeat,block,planned_pairs,head_decisions,bypasses,eligible,head_first_feasible,eligible_confirmed_preview,eligible_uncertified_preview,native_reserve_reasons,bypasses_with_tie_data,tied_admissions,tied_tokens,strict_admissions,strict_tokens,four_bypass_proposals,four_bypass_eligible_proposals,feasibility_proposals,feasibility_eligible_proposals
+t4,enriched,17080,0.5,1,8,3,154,15,14,33,11,3,"{'feasible': 33, 'running_used_budget': 121}",15,13,2710,11,473,3,3,8,8

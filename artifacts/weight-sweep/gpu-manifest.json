@@ -1,0 +1,22 @@
+{
+  "gpu": "Tesla T4",
+  "cuda": "12.8",
+  "torch": "2.9.1+cu128",
+  "vllm": "0.16.0",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "offered_rounds": 12,
+  "budget": 2048,
+  "weights": [
+    2,
+    4,
+    5,
+    6,
+    8
+  ],
+  "guard_weight": 4,
+  "guard_after": 4,
+  "reserve_tokens": 256,
+  "attention_backend": "TRITON_ATTN",
+  "mode": "in-process, one output token, synchronous batches"
+}

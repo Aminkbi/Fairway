@@ -1,0 +1,15 @@
+offset,time_scale,sim_repeat,archive,archive_block,archive_repeat,sim_head_decisions,t4_head_decisions,sim_bypass_steps,t4_bypass_steps,sim_four_bypass_activations,t4_four_bypass_activations,sim_feasibility_activations,sim_four_bypass_targets,t4_four_bypass_targets,sim_feasibility_targets,default_head_and_admission_sequence_matches
+0,1.0,1,t4-pilot-timing,1,1,141,141,16,16,1,1,3,trace_00010,trace_00010,trace_00010|trace_00016|trace_00035,False
+0,1.0,1,t4-pilot-timing,6,2,141,141,16,16,1,1,3,trace_00010,trace_00010,trace_00010|trace_00016|trace_00035,False
+4000,1.0,1,t4-paired,1,1,151,151,11,11,0,0,1,,,trace_04027,False
+4000,1.0,1,t4-paired,8,2,151,151,11,11,0,0,1,,,trace_04027,False
+4000,0.5,1,t4-paired,2,1,151,151,11,10,1,0,1,trace_04013,,trace_04027,False
+4000,0.5,1,t4-paired,7,2,151,151,11,10,1,0,1,trace_04013,,trace_04027,False
+8000,1.0,1,t4-pilot-timing,2,1,119,119,9,9,0,0,0,,,,True
+8000,1.0,1,t4-pilot-timing,5,2,119,119,9,9,0,0,0,,,,True
+12000,1.0,1,t4-paired,3,1,70,70,6,6,0,0,1,,,trace_12044,False
+12000,1.0,1,t4-paired,6,2,70,70,6,6,0,0,1,,,trace_12044,False
+12000,0.5,1,t4-paired,4,1,70,70,6,6,0,0,1,,,trace_12044,False
+12000,0.5,1,t4-paired,5,2,70,70,6,6,0,0,1,,,trace_12044,False
+16000,1.0,1,t4-pilot-timing,3,1,77,77,10,10,1,1,3,trace_16028,trace_16028,trace_16022|trace_16028|trace_16029,True
+16000,1.0,1,t4-pilot-timing,4,2,77,77,10,10,1,1,3,trace_16028,trace_16028,trace_16022|trace_16028|trace_16029,True

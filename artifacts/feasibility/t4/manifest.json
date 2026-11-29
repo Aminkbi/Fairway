@@ -1,0 +1,223 @@
+{
+  "acquisition": "Free Colab Tesla T4",
+  "completed_blocks": [
+    {
+      "archive_sha256": "4c5a37e7bd38325597203347627f1788573f8de98defe274a2117e42aa4f9378",
+      "block": 0,
+      "cohort": "development",
+      "export": "fairway-feasibility-block-00.zip",
+      "input_sha256": "ce8866cb1f44aa8d39d07aba2e18fd53bee46efe54664b8f7d1f20071b0bfa22",
+      "matched_pairs": 3,
+      "offset": 0,
+      "repeat": 1,
+      "running_grant_match_checks": 3,
+      "runs": 11,
+      "runtime_id": "7f04ab6ed0a29668fd802cab5627e4a3ffcea2cd6f6aca058f4290dd72ba325f",
+      "selected_pairs": 3,
+      "time_scale": 1.0
+    },
+    {
+      "archive_sha256": "c30f53b6e817812fb977f3edc1bdbf0f2688148df174f830e34918700577e39f",
+      "block": 1,
+      "cohort": "ordinary",
+      "export": "fairway-feasibility-block-01.zip",
+      "input_sha256": "e42205e7ef1a167f8e13d3c192526a149225aed2f839084f6d85edb0dd01fe6d",
+      "matched_pairs": 1,
+      "offset": 12320,
+      "repeat": 1,
+      "running_grant_match_checks": 1,
+      "runs": 6,
+      "runtime_id": "e2a45bcd8b3f2c9f22399aa69034aeb2f507efaff5d78264e0a3a89000ddf60e",
+      "selected_pairs": 1,
+      "time_scale": 1.0
+    },
+    {
+      "archive_sha256": "5593ea59bb5bab346bea820b835ecf0db86b55ce455dd76f58d45cf0afb847e6",
+      "block": 2,
+      "cohort": "enriched",
+      "export": "fairway-feasibility-block-02.zip",
+      "input_sha256": "1e6bca5059bd8df2f4d1cc02356a27a6697815f459d9e6b4bbc25b0fcfbe5f8b",
+      "matched_pairs": 3,
+      "offset": 13664,
+      "repeat": 1,
+      "running_grant_match_checks": 3,
+      "runs": 10,
+      "runtime_id": "e2a45bcd8b3f2c9f22399aa69034aeb2f507efaff5d78264e0a3a89000ddf60e",
+      "selected_pairs": 3,
+      "time_scale": 1.0
+    },
+    {
+      "archive_sha256": "780c219f6a4c343228c9f95a8ca114ef62546dd3aace9ba6105dfaf857ea3ecb",
+      "block": 3,
+      "cohort": "ordinary",
+      "export": "fairway-feasibility-block-03.zip",
+      "input_sha256": "8bd4fc4c408b79d3679d6e181ab76ea5a813782403ac7af156912f56ef0b3ddb",
+      "matched_pairs": 1,
+      "offset": 18648,
+      "repeat": 1,
+      "running_grant_match_checks": 1,
+      "runs": 6,
+      "runtime_id": "e2a45bcd8b3f2c9f22399aa69034aeb2f507efaff5d78264e0a3a89000ddf60e",
+      "selected_pairs": 1,
+      "time_scale": 1.0
+    },
+    {
+      "archive_sha256": "1057c604cf58bd8ede2d5f3a29550e5fe6b3d63e4fa85291de6612e60bd87232",
+      "block": 4,
+      "cohort": "enriched",
+      "export": "fairway-feasibility-block-04.zip",
+      "input_sha256": "1ca0284fc1755312484f4c5dc6c172b95fc680832b677f26892c10cfdbdd8e7e",
+      "matched_pairs": 3,
+      "offset": 17080,
+      "repeat": 1,
+      "running_grant_match_checks": 3,
+      "runs": 10,
+      "runtime_id": "e2a45bcd8b3f2c9f22399aa69034aeb2f507efaff5d78264e0a3a89000ddf60e",
+      "selected_pairs": 3,
+      "time_scale": 1.0
+    },
+    {
+      "archive_sha256": "d2da5a0af0800e129498c26551f1a963a8dfbbfa41b202cb093d31a4228330aa",
+      "block": 5,
+      "cohort": "ordinary",
+      "export": "fairway-feasibility-block-05.zip",
+      "input_sha256": "e42205e7ef1a167f8e13d3c192526a149225aed2f839084f6d85edb0dd01fe6d",
+      "matched_pairs": 2,
+      "offset": 12320,
+      "repeat": 1,
+      "running_grant_match_checks": 2,
+      "runs": 8,
+      "runtime_id": "e2a45bcd8b3f2c9f22399aa69034aeb2f507efaff5d78264e0a3a89000ddf60e",
+      "selected_pairs": 2,
+      "time_scale": 0.5
+    },
+    {
+      "archive_sha256": "52c86fd688e96324df5da14f8674864a895621d8d6f705f8e945fce381a41bfa",
+      "block": 6,
+      "cohort": "enriched",
+      "export": "fairway-feasibility-block-06.zip",
+      "input_sha256": "1e6bca5059bd8df2f4d1cc02356a27a6697815f459d9e6b4bbc25b0fcfbe5f8b",
+      "matched_pairs": 3,
+      "offset": 13664,
+      "repeat": 1,
+      "running_grant_match_checks": 3,
+      "runs": 10,
+      "runtime_id": "e2a45bcd8b3f2c9f22399aa69034aeb2f507efaff5d78264e0a3a89000ddf60e",
+      "selected_pairs": 3,
+      "time_scale": 0.5
+    },
+    {
+      "archive_sha256": "8e9fa99b27552e7375e48280d504a846da5ef633aab98cfa33a96170a7cfb26c",
+      "block": 7,
+      "cohort": "ordinary",
+      "export": "fairway-feasibility-block-07.zip",
+      "input_sha256": "8bd4fc4c408b79d3679d6e181ab76ea5a813782403ac7af156912f56ef0b3ddb",
+      "matched_pairs": 3,
+      "offset": 18648,
+      "repeat": 1,
+      "running_grant_match_checks": 3,
+      "runs": 10,
+      "runtime_id": "e2a45bcd8b3f2c9f22399aa69034aeb2f507efaff5d78264e0a3a89000ddf60e",
+      "selected_pairs": 3,
+      "time_scale": 0.5
+    }
+  ],
+  "config_sha256": "89b25f2a0ac52646265a4e043093e933afda5918703cdf24db7b2815dc0ab273",
+  "conservatively_capped": true,
+  "first_unverified_block": 8,
+  "max_usable_minutes": 120,
+  "missing_blocks": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "partial_block": {
+    "block": 8,
+    "completed_runs": [
+      "discovery",
+      "step-14-control",
+      "step-14-one-shot",
+      "step-21-control",
+      "step-21-one-shot",
+      "step-39-control"
+    ],
+    "export": "fairway-feasibility-partial-08.zip",
+    "interrupted_run": "step-39-one-shot",
+    "matched_pairs": 2,
+    "raw_checkpoint": "partial-08.json",
+    "selected_steps": [
+      14,
+      21,
+      39
+    ],
+    "sha256": "5a20d16ac8f992a30572181242350803566470367897d2440f5b0b31efb10afa",
+    "unstarted_policies": [
+      "fairway",
+      "four_bypass",
+      "feasibility"
+    ]
+  },
+  "protocol": "fairway-feasibility-2026-11-28-v1",
+  "runtimes": {
+    "7f04ab6ed0a29668fd802cab5627e4a3ffcea2cd6f6aca058f4290dd72ba325f": {
+      "allocation": 1,
+      "profile": {
+        "compute_capability": [
+          7,
+          5
+        ],
+        "cuda": "12.8",
+        "driver": "580.82.07",
+        "gpu": "Tesla T4",
+        "gpu_memory_mib": 15360,
+        "machine": "x86_64",
+        "nvidia-cuda-runtime-cu12": "12.8.90",
+        "nvidia-cudnn-cu12": "9.10.2.21",
+        "python": "3.13.16",
+        "scheduler_sha256": "f04d9272afa9ff8bb2597772845c6eab78847c61ebf567b15ddc75780fef5a08",
+        "torch": "2.9.1+cu128",
+        "triton": "3.5.1",
+        "vllm": "0.16.0"
+      }
+    },
+    "e2a45bcd8b3f2c9f22399aa69034aeb2f507efaff5d78264e0a3a89000ddf60e": {
+      "allocation": 2,
+      "profile": {
+        "compute_capability": [
+          7,
+          5
+        ],
+        "cuda": "12.8",
+        "driver": "580.82.07",
+        "gpu": "Tesla T4",
+        "gpu_memory_mib": 15360,
+        "machine": "x86_64",
+        "nvidia-cuda-runtime-cu12": "12.8.90",
+        "nvidia-cudnn-cu12": "9.10.2.21",
+        "python": "3.13.16",
+        "scheduler_sha256": "f04d9272afa9ff8bb2597772845c6eab78847c61ebf567b15ddc75780fef5a08",
+        "torch": "2.9.1+cu128",
+        "triton": "3.5.1",
+        "vllm": "0.16.0"
+      }
+    }
+  },
+  "status": "stopped",
+  "stop_reason": "Frozen 120-minute free GPU allocation limit",
+  "unstarted_blocks": [
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ]
+}

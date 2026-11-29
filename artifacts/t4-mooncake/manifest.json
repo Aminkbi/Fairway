@@ -1,0 +1,54 @@
+{
+  "gpu": "Tesla T4",
+  "cuda": "12.8",
+  "torch": "2.9.1+cu128",
+  "vllm": "0.16.0",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "trace": "https://raw.githubusercontent.com/kvcache-ai/Mooncake/3cca71daccf2a7afb8fe3f0295358f70e3a69fdb/FAST25-release/traces/toolagent_trace.jsonl",
+  "trace_sha256": "48a2db1a13d3bc05e6330140c64f604ba366df20d3c9e128b5c35a01c1fa5f71",
+  "offsets": [
+    0,
+    8000,
+    16000
+  ],
+  "requests_per_window": 48,
+  "warmup_per_policy": 8,
+  "length_divisor": 4,
+  "max_prompt_tokens": 10240,
+  "budget": 512,
+  "time_scales": [
+    1.0
+  ],
+  "long_prompt_threshold": 2048,
+  "guard_after": 4,
+  "reserve_tokens": 64,
+  "policies": [
+    [
+      "fcfs",
+      4
+    ],
+    [
+      "k-lpm-8",
+      4
+    ],
+    [
+      "fairway",
+      4
+    ],
+    [
+      "fairway",
+      6
+    ],
+    [
+      "fairway",
+      8
+    ],
+    [
+      "fairway-guard",
+      4
+    ]
+  ],
+  "complete": true,
+  "mode": "fixed wall-clock offsets, ingress at step boundaries, one output token"
+}

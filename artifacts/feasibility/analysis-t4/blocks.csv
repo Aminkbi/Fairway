@@ -1,0 +1,9 @@
+platform,cohort,offset,time_scale,repeat,block,planned_pairs,head_decisions,bypasses,eligible,head_first_feasible,eligible_confirmed_preview,eligible_uncertified_preview,native_reserve_reasons,bypasses_with_tie_data,tied_admissions,tied_tokens,strict_admissions,strict_tokens,four_bypass_proposals,four_bypass_eligible_proposals,feasibility_proposals,feasibility_eligible_proposals
+t4,development,0,1.0,1,0,3,141,16,16,27,6,10,"{'feasible': 27, 'running_used_budget': 114}",16,6,831,31,4508,6,6,4,4
+t4,ordinary,12320,1.0,1,1,1,59,1,1,21,0,1,"{'feasible': 21, 'running_used_budget': 38}",1,3,313,0,0,0,0,0,0
+t4,enriched,13664,1.0,1,2,3,190,11,11,31,6,5,"{'feasible': 31, 'running_used_budget': 159}",11,5,653,13,3148,1,1,3,3
+t4,ordinary,18648,1.0,1,3,1,46,3,3,17,1,2,"{'feasible': 17, 'running_used_budget': 29}",3,7,1164,0,0,0,0,0,0
+t4,enriched,17080,1.0,1,4,3,154,17,17,32,12,5,"{'feasible': 32, 'running_used_budget': 122}",17,18,3730,11,1128,5,5,9,9
+t4,ordinary,12320,0.5,1,5,2,61,4,4,22,1,3,"{'feasible': 22, 'running_used_budget': 39}",4,1,68,7,1265,0,0,0,0
+t4,enriched,13664,0.5,1,6,3,192,11,11,31,6,5,"{'feasible': 31, 'running_used_budget': 161}",11,6,1198,12,2554,1,1,5,5
+t4,ordinary,18648,0.5,1,7,3,46,10,10,18,2,8,"{'feasible': 18, 'running_used_budget': 28}",10,17,2554,10,534,4,4,1,1

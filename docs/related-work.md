@@ -1,0 +1,15 @@
+# Related work
+
+Fairway merges a prefix-locality and relative-wait lane with an arrival-order lane. Its Appendix A bounds work ahead of the oldest request within one ordering step, conditional on dispatch feasibility. Section 4.4 discusses carrying lane charges across steps and its effect on median latency. The experiments here measure first-dispatch waiting and test limited reservations on the pinned vLLM implementation. [Fairway, §4.4 and Appendix A](https://arxiv.org/abs/2611.02082v1)
+
+| Work | Fairness unit and mechanism |
+| --- | --- |
+| **Virtual Token Counter (VTC)** | Weighted input and output tokens track each client’s service. The paper bounds differences in service between continuously backlogged clients. [Sheng et al., OSDI 2024](https://www.usenix.org/conference/osdi24/presentation/sheng) · [Author artifact](https://github.com/Ying1123/VTC-artifact) |
+| **DLPM and D²LPM** | Per-client deficits track cache-sensitive token costs. Positive credit gates prefix-ranked work. D²LPM extends the accounting to distributed routing. [Cao et al., §§3–5](https://arxiv.org/html/2501.14312v1) · [Independent SGLang implementation](https://github.com/tazjin/sglang/pull/1) |
+| **Equinox** | Per-user counters combine tokens and latency, and a resource counter combines throughput and GPU utilization. A prediction model supplies scheduling-time estimates. [Wei et al., §§3–4](https://arxiv.org/html/2508.16646v1) |
+| **Duru** | Agent-session slowdown uses standalone estimates and a processor-sharing reference. Scheduling can override an admission limit when KV memory pressure calls for it. [Lee et al., §§3 and 5](https://arxiv.org/abs/2611.23558) |
+| **FairInference** | A synchronized shadow simulator estimates isolated fair-share service by tenant. The scheduler uses the resulting token deadlines to evaluate prefill and decode interference. [Bali et al., §§4–5](https://arxiv.org/abs/2609.18112) |
+
+Stall-Time Fair Memory Access Scheduling accounts for contention-induced stall against a reference in DRAM scheduling. Slurm backfill tests whether admitting lower-priority work would delay an expected higher-priority start, taking existing running jobs into account. These precedents connect delay attribution to capacity and a reference schedule. [Mutlu and Moscibroda, MICRO 2007, §3.2](https://people.inf.ethz.ch/omutlu/pub/stfm_micro07.pdf) · [Slurm backfill](https://slurm.schedmd.com/sched_config.html#backfill)
+
+The T4 study pins vLLM 0.16.0. Native vLLM v0.34.0 exposes a separate cache-aware look-ahead window under FCFS. Its default window is zero. When configured and the cache-usage threshold is met, it ranks eligible requests in the window by cached prefix length, breaking ties by original position. Its performance under the study’s trace conditions remains open. [Configuration](https://github.com/vllm-project/vllm/blob/v0.34.0/vllm/config/scheduler.py#L223) · [Admission code](https://github.com/vllm-project/vllm/blob/v0.34.0/vllm/v1/core/sched/scheduler.py#L2790)

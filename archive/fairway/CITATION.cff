@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite this study when using its measurements, methods, or software."
+title: "When Is It Worth Reserving a First Chunk in Fairway?"
+type: software
+authors:
+  - given-names: Mohammad Amin
+    family-names: Khan Babaei
+preferred-citation:
+  type: report
+  title: "When Is It Worth Reserving a First Chunk in Fairway?"
+  authors:
+    - given-names: Mohammad Amin
+      family-names: Khan Babaei
+  year: 2026

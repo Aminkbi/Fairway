@@ -1,0 +1,135 @@
+{
+  "seed_start": 97100,
+  "blocks": 64,
+  "bootstrap": 2000,
+  "windows": [
+    [
+      32,
+      96
+    ],
+    [
+      96,
+      160
+    ],
+    [
+      160,
+      224
+    ]
+  ],
+  "workload_end": 288,
+  "horizons": [
+    8,
+    32,
+    128,
+    "drain"
+  ],
+  "cells": [
+    {
+      "name": "moderate_tight",
+      "rate": 0.32,
+      "kv": 24,
+      "reuse": true,
+      "pattern": "poisson",
+      "continuation": "fcfs",
+      "variable_step": false,
+      "continuation_kv": null
+    },
+    {
+      "name": "high_tight",
+      "rate": 0.52,
+      "kv": 24,
+      "reuse": true,
+      "pattern": "poisson",
+      "continuation": "fcfs",
+      "variable_step": false,
+      "continuation_kv": null
+    },
+    {
+      "name": "moderate_roomy",
+      "rate": 0.32,
+      "kv": 96,
+      "reuse": true,
+      "pattern": "poisson",
+      "continuation": "fcfs",
+      "variable_step": false,
+      "continuation_kv": null
+    },
+    {
+      "name": "high_roomy",
+      "rate": 0.52,
+      "kv": 96,
+      "reuse": true,
+      "pattern": "poisson",
+      "continuation": "fcfs",
+      "variable_step": false,
+      "continuation_kv": null
+    },
+    {
+      "name": "high_mid_kv",
+      "rate": 0.52,
+      "kv": 40,
+      "reuse": true,
+      "pattern": "poisson",
+      "continuation": "fcfs",
+      "variable_step": false,
+      "continuation_kv": null
+    },
+    {
+      "name": "high_no_reuse",
+      "rate": 0.52,
+      "kv": 24,
+      "reuse": false,
+      "pattern": "poisson",
+      "continuation": "fcfs",
+      "variable_step": false,
+      "continuation_kv": null
+    },
+    {
+      "name": "high_bursty",
+      "rate": 0.52,
+      "kv": 24,
+      "reuse": true,
+      "pattern": "bursty",
+      "continuation": "fcfs",
+      "variable_step": false,
+      "continuation_kv": null
+    },
+    {
+      "name": "high_locality_continuation",
+      "rate": 0.52,
+      "kv": 24,
+      "reuse": true,
+      "pattern": "poisson",
+      "continuation": "locality",
+      "variable_step": false,
+      "continuation_kv": null
+    },
+    {
+      "name": "high_expanded_continuation",
+      "rate": 0.52,
+      "kv": 24,
+      "reuse": true,
+      "pattern": "poisson",
+      "continuation": "fcfs",
+      "variable_step": false,
+      "continuation_kv": 96
+    },
+    {
+      "name": "high_variable_timing",
+      "rate": 0.26,
+      "kv": 24,
+      "reuse": true,
+      "pattern": "poisson",
+      "continuation": "fcfs",
+      "variable_step": true,
+      "continuation_kv": null
+    }
+  ],
+  "sha256": {
+    "sim-pairs.csv.gz": "af7489f68520b6629cb88c3fc169941f124c9ec701c6fefb1d1c4c37336897c4",
+    "sim-blocks.csv": "20436e026ed125646154c648b5287e5a8a57c693470356d40cafdd577cc57710",
+    "sim-summary.csv": "7c07e233307a44a397adc3ad7516f7c170411e3fa71b5772c164f00506e50cd7",
+    "sim-workloads.csv": "0eb64040642789358a86bb1002712f2ab0f5fcb8167a37b892b015f7481b347d",
+    "sim-continuation-contrasts.csv": "dff176458ae4c43180629bab06373b62c9db6b9bd60c937e59d77cef078b0eb2"
+  }
+}

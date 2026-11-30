@@ -1,9 +1,10 @@
-# Fairway reproducibility data
+# Reproducibility data
 
 The archives contain measured scheduler and request records, study configurations, and derived tables. Analysis of the saved runs needs Python 3.10 or later and works on a CPU. The trace and model used for new runs are pinned in the study configurations.
 
 | Directory | Contents |
 | --- | --- |
+| [Admission study](admission/) | Controlled and Mooncake-driven simulation, a CUDA microbenchmark, and the native adjacent-swap pilot. |
 | [weight-sweep](weight-sweep/) | Controlled CPU and T4 flood summaries, T4 step records, and prior trace simulator summary. |
 | [t4-mooncake](t4-mooncake/) | Archived T4 pilot, 18 cases in one ZIP. |
 | [t4-paired](t4-paired/) | Primary timing study, 40 cases in eight ZIPs, with queue, displacement and paired analyses and the wait-component figure. |
@@ -11,6 +12,10 @@ The archives contain measured scheduler and request records, study configuration
 | [feasibility](feasibility/) | Frozen window features, two simulator archives, eight complete T4 archives including development, the partial block 8, and paired analyses. The collection manifest records the remaining blocks and stopping condition. |
 
 The T4 archives retain software and hardware profiles, input and source hashes, request records, scheduler decisions and relative timing. Runtime IDs use anonymous allocation numbers to preserve same-runtime grouping. File and checkpoint hashes reflect the portable archives. The simulator block payloads are unchanged, and their portable manifests link to the rebased historical manifests. Device UUIDs, absolute runtime clocks, host metadata, complete package inventories, console logs and screenshots are excluded.
+
+The admission study has its own [checksums](admission/SHA256SUMS) and [experiment guide](../README.md). Both RTX 3090 datasets include per-request token times, matched scheduler records and model fingerprints.
+
+When generating fresh Fairway archives with `build_reproducibility_artifacts.py`, set `--out` to a new directory. The builder makes its checksum inventory from everything in the output directory.
 
 ## Verify and rebuild the analyses
 

@@ -1,0 +1,21 @@
+{
+  "block_size": 16,
+  "blocks": 1024,
+  "budget": 256,
+  "cuda": "12.8",
+  "devices": "NVIDIA GeForce RTX 3090, 24576 MiB, 595.80",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "platform": "Linux-6.8.0-53-generic-x86_64-with-glibc2.39",
+  "slots": 12,
+  "source_sha256": {
+    "fairway_admission_probe.py": "3a2820db5788bebdc5b4b1f2133ae7fd1b21e6fb4fd5a1688852b42c9d3eeefb",
+    "fairway_gpu.py": "91d844c7f2f6f7c8f8162ed71932e1704bb9d2a25f911bf0444671150b1d8824",
+    "native.py": "6ce8b270d63352c617f58bbbf569ee48d9172c9296f89534cc38113be9a28858"
+  },
+  "torch": "2.9.1+cu128",
+  "trace_sha256": "48a2db1a13d3bc05e6330140c64f604ba366df20d3c9e128b5c35a01c1fa5f71",
+  "vllm": "0.16.0",
+  "wall_step_ms": 20.0,
+  "weights_expected_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+  "weights_verified": true
+}

@@ -1,0 +1,398 @@
+{
+  "trace_url": "https://raw.githubusercontent.com/kvcache-ai/Mooncake/3cca71daccf2a7afb8fe3f0295358f70e3a69fdb/FAST25-release/traces/toolagent_trace.jsonl",
+  "trace_sha256": "48a2db1a13d3bc05e6330140c64f604ba366df20d3c9e128b5c35a01c1fa5f71",
+  "rows": 23608,
+  "bootstrap": 2000,
+  "window_ms": 36000,
+  "stride_ms": 72000,
+  "cluster_ms": 216000,
+  "site_windows_ms": [
+    [
+      6000,
+      15000
+    ],
+    [
+      15000,
+      24000
+    ],
+    [
+      24000,
+      33000
+    ]
+  ],
+  "excluded_archived_offsets": [
+    0,
+    4000,
+    8000,
+    12000,
+    12320,
+    13664,
+    16000,
+    17080,
+    18648
+  ],
+  "excluded_rows_per_offset": 56,
+  "configurations": [
+    {
+      "name": "trace_40kv",
+      "rate": null,
+      "kv": 40,
+      "reuse": true,
+      "pattern": "poisson",
+      "continuation": "fcfs",
+      "variable_step": false,
+      "continuation_kv": null,
+      "trace_ms_per_time_unit": 50
+    },
+    {
+      "name": "trace_96kv",
+      "rate": null,
+      "kv": 96,
+      "reuse": true,
+      "pattern": "poisson",
+      "continuation": "fcfs",
+      "variable_step": false,
+      "continuation_kv": null,
+      "trace_ms_per_time_unit": 50
+    },
+    {
+      "name": "trace_compressed",
+      "rate": null,
+      "kv": 40,
+      "reuse": true,
+      "pattern": "poisson",
+      "continuation": "fcfs",
+      "variable_step": false,
+      "continuation_kv": null,
+      "trace_ms_per_time_unit": 100
+    },
+    {
+      "name": "trace_locality",
+      "rate": null,
+      "kv": 40,
+      "reuse": true,
+      "pattern": "poisson",
+      "continuation": "locality",
+      "variable_step": false,
+      "continuation_kv": null,
+      "trace_ms_per_time_unit": 50
+    }
+  ],
+  "windows": [
+    {
+      "start_ms": 0,
+      "first_row": 0,
+      "next_row": 189,
+      "excluded_for_offset": [
+        0
+      ]
+    },
+    {
+      "start_ms": 72000,
+      "first_row": 368,
+      "next_row": 585,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 144000,
+      "first_row": 780,
+      "next_row": 1083,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 216000,
+      "first_row": 1259,
+      "next_row": 1489,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 288000,
+      "first_row": 1705,
+      "next_row": 1917,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 360000,
+      "first_row": 2120,
+      "next_row": 2295,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 432000,
+      "first_row": 2496,
+      "next_row": 2750,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 504000,
+      "first_row": 2932,
+      "next_row": 3122,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 576000,
+      "first_row": 3357,
+      "next_row": 3578,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 648000,
+      "first_row": 3848,
+      "next_row": 4104,
+      "excluded_for_offset": [
+        4000
+      ]
+    },
+    {
+      "start_ms": 720000,
+      "first_row": 4324,
+      "next_row": 4565,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 792000,
+      "first_row": 4770,
+      "next_row": 5004,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 864000,
+      "first_row": 5202,
+      "next_row": 5462,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 936000,
+      "first_row": 5651,
+      "next_row": 5878,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 1008000,
+      "first_row": 6057,
+      "next_row": 6271,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 1080000,
+      "first_row": 6471,
+      "next_row": 6694,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 1152000,
+      "first_row": 6959,
+      "next_row": 7198,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 1224000,
+      "first_row": 7458,
+      "next_row": 7698,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 1296000,
+      "first_row": 7954,
+      "next_row": 8200,
+      "excluded_for_offset": [
+        8000
+      ]
+    },
+    {
+      "start_ms": 1368000,
+      "first_row": 8470,
+      "next_row": 8709,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 1440000,
+      "first_row": 8960,
+      "next_row": 9149,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 1512000,
+      "first_row": 9377,
+      "next_row": 9649,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 1584000,
+      "first_row": 9892,
+      "next_row": 10124,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 1656000,
+      "first_row": 10382,
+      "next_row": 10619,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 1728000,
+      "first_row": 10879,
+      "next_row": 11145,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 1800000,
+      "first_row": 11375,
+      "next_row": 11646,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 1872000,
+      "first_row": 11896,
+      "next_row": 12104,
+      "excluded_for_offset": [
+        12000
+      ]
+    },
+    {
+      "start_ms": 1944000,
+      "first_row": 12352,
+      "next_row": 12589,
+      "excluded_for_offset": [
+        12320
+      ]
+    },
+    {
+      "start_ms": 2016000,
+      "first_row": 12843,
+      "next_row": 13086,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 2088000,
+      "first_row": 13362,
+      "next_row": 13631,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 2160000,
+      "first_row": 13843,
+      "next_row": 14121,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 2232000,
+      "first_row": 14360,
+      "next_row": 14591,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 2304000,
+      "first_row": 14884,
+      "next_row": 15113,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 2376000,
+      "first_row": 15376,
+      "next_row": 15641,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 2448000,
+      "first_row": 15891,
+      "next_row": 16148,
+      "excluded_for_offset": [
+        16000
+      ]
+    },
+    {
+      "start_ms": 2520000,
+      "first_row": 16420,
+      "next_row": 16681,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 2592000,
+      "first_row": 16890,
+      "next_row": 17168,
+      "excluded_for_offset": [
+        17080
+      ]
+    },
+    {
+      "start_ms": 2664000,
+      "first_row": 17434,
+      "next_row": 17678,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 2736000,
+      "first_row": 17896,
+      "next_row": 18146,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 2808000,
+      "first_row": 18410,
+      "next_row": 18657,
+      "excluded_for_offset": [
+        18648
+      ]
+    },
+    {
+      "start_ms": 2880000,
+      "first_row": 18894,
+      "next_row": 19173,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 2952000,
+      "first_row": 19411,
+      "next_row": 19694,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 3024000,
+      "first_row": 19939,
+      "next_row": 20190,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 3096000,
+      "first_row": 20476,
+      "next_row": 20749,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 3168000,
+      "first_row": 20992,
+      "next_row": 21261,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 3240000,
+      "first_row": 21501,
+      "next_row": 21734,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 3312000,
+      "first_row": 22008,
+      "next_row": 22271,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 3384000,
+      "first_row": 22516,
+      "next_row": 22771,
+      "excluded_for_offset": []
+    },
+    {
+      "start_ms": 3456000,
+      "first_row": 23024,
+      "next_row": 23271,
+      "excluded_for_offset": []
+    }
+  ],
+  "sha256": {
+    "trace-sim-pairs.csv.gz": "3be0f43fa4eb25d29b1d1bbcf1cefdf8f6b3c512b22ed87880c0b47417a70004",
+    "trace-sim-summary.csv": "c3e968b17ff94463698a4217ecb45cda0f500a55bebe75f0541f1b8463b5c44e",
+    "trace-sim-workloads.csv": "41a50708179ef484817ae4262eedd1dea99de6213227fc71b06fcbab64335b4e"
+  }
+}

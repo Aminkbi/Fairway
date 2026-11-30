@@ -1,151 +1,132 @@
-\documentclass[11pt]{article}
-\usepackage[a4paper,top=20mm,bottom=21mm,left=23mm,right=23mm]{geometry}
-\usepackage{booktabs,graphicx,hyperref}
-\hypersetup{
-  hidelinks,
-  pdftitle={When Is It Worth Reserving a First Chunk in Fairway?},
-  pdfsubject={Independent measurement study of cache-aware prefill scheduling},
-  pdfauthor={Mohammad Amin Khan Babaei}
-}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\documentclass[10pt,twocolumn]{article}
+\usepackage[a4paper,top=19mm,bottom=20mm,left=18mm,right=18mm,columnsep=7mm]{geometry}
+\usepackage{amsmath,booktabs,graphicx,url,hyperref}
+\hypersetup{hidelinks,pdftitle={Who Pays for an Earlier Dispatch?},pdfauthor={Mohammad Amin Khan Babaei}}
 \setlength{\emergencystretch}{2em}
-\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
-\newcommand{\src}[2]{\href{#1}{#2}}
-\newcommand{\req}[1]{\texttt{\detokenize{#1}}}
+\setlength{\parskip}{1pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
 \raggedbottom
-
+\title{Who Pays for an Earlier Dispatch?\\\large Following One Admission Decision Through an LLM Serving Queue}
+\author{Mohammad Amin Khan Babaei}
+\date{November 2026}
 \begin{document}
-{\small Independent measurement study\hfill November 2026}\par
-\vspace{6pt}
-{\LARGE\bfseries When Is It Worth Reserving a First Chunk in Fairway?}\par
-\vspace{3pt}
-{\large Measuring queue delay and the cost of individual admissions}\par
-{\normalsize Mohammad Amin Khan Babaei}\par
-\vspace{8pt}
+\maketitle
 
-\textbf{Abstract.}
-We study when Fairway should give the oldest waiting request a small first prefill chunk. In the default runs of a 40-run Tesla T4 study, 81.1\% of cumulative long-request wait elapsed behind an older queued request, and direct bypass accounted for 0.72\%. Earlier overtakers also consumed the full running budget in some later batches. We instrument native vLLM and replay a single reservation after matching ingress, scheduling history and cache state. All 16 pairs from seven complete holdout blocks advanced the target's first dispatch by at least 100\,ms. Four met a predeclared time-to-first-token (TTFT) tradeoff. The four-bypass guard and a feasibility-aware rule missed all four. The two worthwhile ordinary-window cases involved one request at different arrival rates. The native run reached its two-hour cap before the second repeats. The evidence supports retaining default Fairway in this setting.
+\begin{abstract}
+An admission decision can help the request it promotes while delaying others, including requests that have yet to arrive. We measure these effects with paired replays that change the order of two feasible admissions once and then resume a common policy. In a controlled mixed-output model, the promoted request received its first token sooner while aggregate time to first token (TTFT) increased in a seed-weighted 29.2\% of 189 decisions drawn from 64 high-load workloads with tight KV capacity. A separate simulation driven by Mooncake ToolAgent arrivals showed an early aggregate reduction and an increase at drain in the 40-block condition. Future arrivals accounted for the increase. On an RTX 3090, the promoted request benefited in 63 of 64 matched vLLM trial pairs. Whole-workload signs varied with the release clock and changed in repeated controls, leaving the native aggregate effect uncertain.
+\end{abstract}
 
-\section{Research question}
+\section{Question and contribution}
 
-Fairway balances queue age and the benefit of reusing cached prompt tokens \cite{fairway}. It merges an age-ordered lane with a lane ranked by cache reuse and waiting time. Running requests receive work first. The waiting queue can use whatever token budget, running slots and key-value (KV) cache capacity remain. A later-ranked request can therefore start ahead of the oldest waiting request, which we call the \emph{head}. Once admitted, that later request can keep consuming the running budget in subsequent batches.
+Schedulers routinely rank waiting requests by arrival time, cached prefix length, approximate remaining work, or a client service counter. The first request in an order can consume scarce batch tokens, occupy a running slot, pin shared KV blocks, or create a prefix for later requests. Which effects are visible at that decision, and how often would they lead to a different judgment from the effect after the arrival stream drains?
 
-A small first chunk gets the head into the running set and can change which work starts now and receives priority later. Can the scheduler tell at the potential bypass whether that reservation would advance the head at an acceptable cost to others? We measure queue residence, isolate a single reservation in paired replays, and evaluate two decision rules against the measured outcomes.
+We ask three falsifiable questions. First, when a legal order change advances first dispatch, does the promoted request always receive its first token earlier? Second, when the summed TTFT for requests already present falls, does the summed TTFT over all offered requests fall? Third, does the effect at the same decision change when subsequent capacity or ordering changes? We test the first two by measuring sign disagreements and the third through matched continuations. The intervention is an evaluation instrument and does not define a deployment policy.
 
-\section{Workload and measurements}
-\label{sec:method}
+\section{Related work}
 
-We replay timestamp-sorted slices of the Mooncake tool-agent trace \cite{mooncake}. A window has eight warmup requests and 48 measured requests. We reconstruct shared prefixes with deterministic token IDs, divide prompt and trace-block lengths by four, and cap prompts at 10,240 tokens. A long request has at least 2,048 scaled prompt tokens. The native setup uses one Tesla T4, Qwen2.5-1.5B-Instruct, vLLM 0.16.0 \cite{vllm}, FP16 eager execution, chunked prefill, prefix caching, 512 tokens per scheduling step, at most 16 running sequences, and one generated token per request. Each replay starts from a cleared prefix cache and the same warmup under native first-come, first-served (FCFS) scheduling.
+\textbf{Admission and cache management.} HAServe compares feasible first admissions and cache actions under a common FIFO/LRU rollout. Its objective scores remaining TTFT for a bounded set of visible pending requests, with the service model accounting for active decode. Its native experiments already demonstrate that the same immediate cache reuse or uncached work can yield different queue-wide latency \cite{haserve}. Vahidi compares scheduler recommendations at cloned states and runs paired trajectories with entire scheduling modules replaced \cite{modulecounterfactuals}. We intervene once and explicitly measure the signed difference contributed by requests that arrive after the branch. PEEK represents visible consumers in a prefix tree and co-designs group admission and eviction \cite{peek}. Fairway bounds the work ahead of the oldest request in its computed order within one step \cite{fairway}. Modern vLLM offers optional cache-aware look-ahead and can require capacity for the input before admission \cite{vllm034}.
 
-We use three sets of runs. The \emph{queue measurement} covers offsets 4,000 and 12,000 at original and doubled arrival rates, with two repeats and five policy settings (40 runs). The \emph{retrospective comparison} revisits three previously studied windows at their original rate and compares the four-bypass guard with default Fairway in two repeats (12 runs). These five prior windows are development data for the \emph{decision experiment}. Before running it on new windows, we fixed two ordinary windows and two enriched for later requests with substantial shared prefixes arriving close behind relatively uncached heads. The feature used for enrichment comes from trace inputs. We report the cohorts separately.
+\textbf{Service and interference.} VTC bounds weighted token-service discrepancy, while DLPM accounts for uncached extension and decode and trades service discrepancy for locality \cite{vtc,dlpm}. Equinox adopts a joint user and resource score \cite{equinox}. FairInference compares shared GPU token timing with a modeled isolated share. Duru traces how strict router admission can shift delay from worker execution to admission waiting \cite{fairinference,duru}. Sarathi-Serve and DistServe quantify prefill/decode interactions and motivate observing output timing \cite{sarathi,distserve}. Anonymous request-level latency cannot identify tenant service fairness. We retain prompt-class effects and distinguish them from tenant-based guarantees.
 
-\clearpage
-First-dispatch latency runs from intended arrival to the scheduler return carrying the first positive allocation. Time to first token (TTFT) ends when the synchronous harness observes the first output token. We record successful enqueue separately and break age ties by trace ID. The queue audit reconciles five components of first-dispatch wait. They are ingestion lag, residence behind an older waiting request, head wait while running work consumes the full budget, direct bypass, and remaining head wait. Summing across requests yields request-seconds. Blocked-head batch durations count each batch once.
+\section{Estimand and design}
 
-\section{Where the long requests waited}
-
-Across 76 long-request observations under default Fairway in the queue measurement runs, 1,915.782 of 2,362.486 request-seconds elapsed behind an older queued request. Full-budget running batches at the head accounted for 387.627 request-seconds (16.4\%), and direct bypass accounted for 17.000 (0.72\%). Ingestion and remaining head time comprised the balance. The four-bypass guard made no reservations in those runs. Figure~\ref{fig:wait} shows the distribution by window, rate and repeat.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=.97\linewidth]{artifacts/t4-paired/wait-components.png}
-\caption{First-dispatch wait under Fairway at weight 4. Shares are weighted by total wait in each bar's cohort and cover both repeats. The right panel isolates requests that experienced at least four bypasses.}
-\label{fig:wait}
-\end{figure}
-
-We also reconstructed which requests were running during blocked-head batches. In 56 full-budget batches, all running requests had previously passed the head. These batches occupied 11.786 seconds. Direct bypass occupied 17.000 seconds in 66 batches. Together they represented 6.93\% of the 415.268 blocked-head batch seconds. Matched FCFS controls had zero direct bypass or full-budget batches with later-ranked running work. These results measure who received service while the head waited.
-
-In the retrospective comparison, four guard activations on two distinct requests advanced their first dispatch by 12.474 seconds and reduced their TTFT by 12.565 seconds in total. Other short requests accumulated 231.252 additional request-seconds of TTFT. Other long requests saved 12.531 request-seconds. This comparison changes the policy across a whole run. The next experiment isolates one decision.
-
-\section{A paired test of one admission}
-
-\textbf{Feasibility.}
-A read-only scheduler probe records the residual token budget, available slots, prefix hit, and native KV-capacity requirement. A reusable block can consume free capacity when the request pins it. The probe checks the allocator's requirements, including that case, before estimating the head-first grant. It records the ordered admissions and allocations made by the engine. In the native development block, switching the probe on preserved admission order and token allocations across all 161 batches. All 11 checked positive native head-first grants agreed with the probe.
-
-\textbf{Selection and replay.}
-A default run identifies eligible bypasses. A later-ranked request must start while the head remains queued, the head's uncached work must reach four times the residual token budget, and a positive capped head-first grant must be feasible. We select the earliest eligible decision in each of three bins of prior bypasses ($0$, $1$--$3$, and $4+$). Each pair uses the same ordered ingress and scheduling clock through the target decision. We require agreement on earlier allocations and a matching scheduler and KV-cache fingerprint at the target. In the treatment arm, we move the head to first position, cap its grant at 64 tokens and preserve the relative order of the other waiting requests. Both arms follow default Fairway afterward. We require the first allocation divergence at the intended step and confirm the native grant. Subsequent ingress follows the same trace deadlines at each arm's own step boundaries.
-
-Simulated replays checked the method across all five development windows and all eight new window--rate conditions. All 37 simulated pairs diverged first at the chosen decision. The simulator uses a fixed 368\,ms batch duration estimated from archived T4 measurements and a modeled KV cache. Its results serve as a check of the replay design. Native latency results come from measured wall-clock time.
-
-\textbf{Decision rules.}
-The four-bypass guard can move the head earlier after four prior bypasses if its uncached work meets the size criterion and the guard can reserve a chunk through its existing placement rule. The feasibility-aware rule can act after one prior bypass. It also requires a positive capped head-first grant and certifies that default Fairway's first pick would consume all residual tokens or the last slot. It abstains when that single-pick preview is inconclusive. For scoring trigger predictions, both rules are evaluated against the same head-first intervention. Whole-policy runs use each trigger's own placement rule.
-
-\textbf{Latency objective.}
-We record earlier first dispatch for the target and treatment-minus-default TTFT for every request. A pair is worthwhile under a weighting if it advances the target by at least 100\,ms and has positive utility
+Let $x$ be the predecision state at wall or model time $t$, including waiting order, running work and the allocator. Let $a$ be the baseline order and $a'$ swap the first two individually feasible candidates, with the later candidate having less uncached prompt work. Let $\pi$ be the same continuation in both branches and $\mathcal{A}$ their common offered stream. For outcome $Y$, the within-state effect is
 \[
- U=-\left(w_t\Delta_t+w_s\sum_{i\in S}\Delta_i+
-                   w_l\sum_{i\in L}\Delta_i\right).
+\Delta_i(Y\mid x,\pi,\mathcal{A})=Y_i(a',\pi)-Y_i(a,\pi).
 \]
-Here $\Delta_t$ is the target's TTFT change, and $S$ and $L$ contain the other short and long requests. One second of increased TTFT for 10 requests contributes 10 request-seconds. We fixed six weightings before running the holdout. The reference weighting assigns the target a weight of 16 and each other request a weight of one.
+TTFT is first emission minus arrival. If $D_i$ is first-dispatch latency and $G_i$ is emission time minus first dispatch, then $\Delta_i(\mathrm{TTFT})=\Delta_i(D)+\Delta_i(G)$. A lower $D_i$ can therefore coexist with a higher TTFT. Completion latency ends at final emission. Time per output token (TPOT) is $(C_i-F_i)/(m_i-1)$ for $m_i>1$, with $F_i$ and $C_i$ denoting first and last emission.
 
-\clearpage
-\section{Holdout results}
+With arrival $A_i$, the contribution of request $i$ to post-branch first-token area by $H$ is
+\[
+\left[\min(t+H,F_i)-\max(t,A_i)\right]_+.
+\]
+Summing its paired difference gives the change in request-time spent awaiting first token. At drain this equals the sum of TTFT differences for the common offered set. Replacing $F_i$ with $C_i$ gives unfinished-request area. For first-token area, requests present at the branch and already holding a token contribute zero. Requests with $A_i>t$ comprise the future cohort. They can contribute after arrival even if the original candidates have finished. The two contributions sum to the full effect. Their signs can differ from its sign.
 
-Seven of 16 planned T4 holdout blocks finished under the free-compute cap. They cover both arrival rates in both ordinary windows and three of four enriched conditions. All 16 sampled pairs in those blocks passed the matching checks and advanced the target's first dispatch by at least 100\,ms. Target TTFT increased in two pairs. For example, at offset 12,320 and the original rate, \req{trace_12367} started 154\,ms sooner but received its first token 249\,ms later. Other short requests accumulated 16.832 additional request-seconds of TTFT in that pair. Table~\ref{tab:holdout} summarizes the paired outcomes by cohort.
+We bootstrap independent workload seeds, averaging sites within each seed before averaging across eligible seeds. Reported 95\% intervals are pointwise percentile intervals from 2,000 resamples. Several horizons and cells are exploratory. A positive effect increases latency or request-time. Strict sign disagreement requires both effects to be nonzero.
 
-\begin{table}[htbp]
+\section{Controlled experiments}
+
+The model uses chunked prefill, continuous decode, shared prefix blocks, finite token and sequence budgets, cache reclamation, and recomputation on stalls. The main clock assigns one unit per batch. Independently seeded offered workloads combine short and long prompts and outputs, Zipf-shaped prefix IDs and Poisson arrivals, then drain after the last release. Each seed contributes at most three opportunities, selected as the first feasible swap in each fixed calendar window along a baseline trajectory. We fork the predecision state, run both branches with identical future arrivals, and use the same continuation within each pair. Some feasible swaps change order within a batch while leaving the first-dispatch step unchanged.
+
+We vary arrival intensity, KV capacity, prefix reuse and burstiness. Two sensitivity runs retain the original high-load tight-KV states. One switches both arms to locality-aware continuation and one expands KV for both arms after the branching batch. A variable-duration cell is exploratory and also changes offered intensity. The code records dispatch, first token, completion, SLO counts and pressure metrics. Model times are normalized units and the SLO cutoffs are sensitivity parameters. The accompanying simulation supplement specifies the workloads and endpoints.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.91\textwidth]{artifacts/admission/sim-effects.pdf}
+\caption{Left, the aggregate first-token effect across horizons in the high-load tight-KV condition. Right, the proportion of sampled decisions for which promoted-request TTFT improves and aggregate TTFT increases. Intervals resample workload seeds. The expanded and locality continuations use the same 189 states as the tight-KV FCFS condition.}
+\label{fig:sim-effects}
+\end{figure*}
+
+\section{Results}
+
+\paragraph{Focal gains and system costs.} In the high-load tight-KV FCFS cell, the request with less uncached work receives a first token 5.23 units earlier on average (95\% interval 4.30--6.22), and the older request receives it 2.38 units later (1.63--3.13). An estimated 29.2\% of sites jointly improve focal TTFT and increase aggregate TTFT (22.9--35.4\%). There are 164 raw sites with earlier focal dispatch, including six with a later first token. The seed-weighted joint event rate over all eligible sites is 3.1\% (1.0--5.7\%). Under statically roomy KV, the focal-gain/system-cost event occurs at an estimated 19.5\% of sites (13.8--25.8\%), while mean drain area falls by 0.47 request-time units (0.14--0.77). Static-capacity comparisons involve different eligible states.
+
+\paragraph{The outcome horizon matters.} The tight-KV FCFS cell reduces first-token area at eight units by 1.53 request-time units (1.25--1.83). Its drain mean is $-39.20$ ($-119.70$ to $+34.21$). The drain completion area is also uncertain at $-40.30$ ($-122.19$ to $+35.93$). The mean TPOT effect is $-0.0014$ ($-0.0045$ to $+0.0015$) and both exploratory SLO goodput intervals span zero. A precise short-horizon estimate leaves substantial uncertainty about the final effect.
+
+\begin{table}[ht]
 \centering
 \small
-\begin{tabular}{@{}lrrrrrr@{}}
+\begin{tabular}{@{}lrrr@{}}
 \toprule
- & & & \multicolumn{2}{c}{Target (s)} & \multicolumn{2}{c}{Other TTFT (request-s)}\\
-\cmidrule(lr){4-5}\cmidrule(l){6-7}
-Cohort & Eligible / head & Pairs / IDs & Start gain & TTFT $\Delta$ & Short $\Delta$ & Long $\Delta$\\
+Continuation & Present & Future & Full \\
 \midrule
-Ordinary & 18 / 212 & 7 / 4 & $+5.319$ & $-4.292$ & $+92.903$ & $+3.597$\\
-Enriched & 39 / 536 & 9 / 4 & $+7.442$ & $-5.895$ & $+59.250$ & $+18.313$\\
+FCFS & $-4.54$ & $-34.66$ & $-39.20$ \\
+Locality & $-68.30$ & $+95.57$ & $+27.26$ \\
+KV expanded & $-0.35$ & $+0.10$ & $-0.25$ \\
 \bottomrule
 \end{tabular}
-\caption{Native one-shot outcomes in complete holdout blocks. Each total sums separate interventions. A request can appear in several pairs.}
-\label{tab:holdout}
+\caption{Drain first-token area changes in request-time units, on identical high-load tight-KV states. All three full-cohort intervals include zero.}
+\label{tab:cohorts}
 \end{table}
 
-\begin{table}[htbp]
+\paragraph{Future arrivals change the sign.} With FCFS continuation, the present and full-cohort signs at drain oppose each other in an estimated 7.3\% of sites (3.6--11.5\%). With locality continuation at the same states that share is 22.9\% (16.1--30.2\%). The directional event where the present cohort improves and the full workload worsens occurs at 3.6\% (1.6--6.3\%) under FCFS and 14.1\% (8.9--19.8\%) under locality. The paired difference is 10.4 percentage points (4.7--16.7). In the locality cell the present cohort's drain effect is $-68.30$ ($-132.08$ to $-7.62$), versus $+27.26$ ($-139.18$ to $+197.09$) for the full cohort. The average full-cohort harm remains unresolved. Expanding post-branch KV attenuates the focal gain by 3.81 units (2.91--4.85) and removes the observed dispatch/TTFT reversals at these sites. Some focal gains still accompany aggregate harm (24.2\%, 18.8--30.2\%).
+
+\paragraph{Trace-driven sensitivity.} In 41 nonoverlapping Mooncake ToolAgent windows, the model uses observed burst timing, prompt and output lengths, and shared-prefix IDs under declared compressions \cite{mooncake}. Forty KV blocks and FCFS continuation yield $-0.98$ ($-1.25$ to $-0.71$) request-time units at horizon eight and $+6.76$ ($+1.20$ to $+12.66$) through drain. Future arrivals contribute $+6.89$ ($+2.55$ to $+11.34$) through drain, while the present-cohort estimate is $-0.13$ ($-3.73$ to $+3.36$). Two of 123 decisions have strict sign disagreement. The 96-block sensitivity yields a lower mean drain area, $-0.72$ ($-0.97$ to $-0.44$). The bootstrap resamples 17 temporal epochs within one trace, so the intervals describe within-trace variation. All service times are modeled.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.91\textwidth]{artifacts/admission/trace-effects.pdf}
+\caption{Mooncake ToolAgent arrivals in the primary 40-block replay. Earlier and later horizons can give different answers. At drain, the contribution from arrivals after the intervention accounts for the positive full-cohort mean.}
+\label{fig:trace-effects}
+\end{figure*}
+
+\paragraph{Hardware timing check.} On an RTX 3090, a synthetic CUDA KV-read kernel at batch size 32 had median event time 12.29\,\(\mu\)s for a 128-position context and 320.51\,\(\mu\)s for an 8,192-position context, over 80 shuffled repetitions per case. The timing envelope was 2.05\,\(\mu\)s. This check demonstrates context-dependent cost under uniform synthetic data. It supplies no transformer runtime estimate or calibration for the model.
+
+\paragraph{Native RTX 3090 pilot.} We ran Qwen2.5-0.5B on vLLM 0.16.0 with two KV limits, mixed outputs, and native FCFS continuation \cite{vllm016}. Four synthetic seeds and four transformed Mooncake windows each contribute one site per setting, run in both arm orders. The native gate requires a residual token or slot conflict and a verified first-dispatch advance. It selects a narrower population than the simulator. Every pair matched input releases, scheduler history and normalized KV state through the branch, and first diverged at the intended admission.
+
+The first schedule releases bursts at fixed engine steps. The second retains the matched prefix and releases future requests on fixed offered deadlines relative to the branch. Those deadlines use an interval of 20 ms per planned step, rounded from the first pilot's 20.38 ms median batch duration. The engine enqueues at step boundaries. The follow-up therefore controls offered post-branch time independently of either arm's batch speed.
+
+\begin{table}[ht]
 \centering
 \small
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
-TTFT weights & \multicolumn{2}{c}{Worthwhile pairs} & \multicolumn{2}{c}{Worthwhile pairs flagged}\\
-\cmidrule(lr){2-3}\cmidrule(l){4-5}
-Target / short / long & Ordinary (7) & Enriched (9) & Four-bypass & Feasibility-aware\\
+Release clock & KV & Pairs & Focal gain & Sign flip \\
 \midrule
-$1/1/1$   & 0 & 1 & 0 & 0\\
-$4/1/1$   & 0 & 1 & 0 & 0\\
-$16/1/1$  & 2 & 2 & 0 & 0\\
-$64/1/1$  & 6 & 6 & 3 & 1\\
-$16/2/1$  & 0 & 1 & 0 & 0\\
-$16/1/2$  & 2 & 2 & 0 & 0\\
+Steps & 256 & 16 & 15 & 4 \\
+Steps & 1,024 & 16 & 16 & 0 \\
+Fixed future & 256 & 16 & 16 & 9 \\
+Fixed future & 1,024 & 16 & 16 & 5 \\
 \bottomrule
 \end{tabular}
-\caption{Sensitivity to the six predeclared weights. Flagged pairs are counted across both cohorts. The denominators cover the selected replay sample.}
-\label{tab:weights}
+\caption{Native pilot. A sign flip means that summed TTFT fell for requests present at the branch but rose for the full at-risk cohort. Pair counts include both orders of each workload.}
+\label{tab:native}
 \end{table}
 
-Table~\ref{tab:weights} shows the results under all six weightings. At the reference weighting, both triggers missed all four worthwhile pairs. The two ordinary cases were the same head, \req{trace_18659}, at two arrival rates. Both decisions preceded its first bypass and had an uncertified preview. In the enriched cohort, each rule flagged three sampled reservations and all had negative reference utility. At offset 13,664, the same selected target and step scored $+119.615$ weighted seconds at the original rate and $-47.960$ at the doubled rate. The score can change with the arrival schedule even for the same target.
+Table~\ref{tab:native} counts observed signs. In one 1,024-block fixed-clock workload, focal TTFT fell by 62 and 56 ms across orders, while full at-risk TTFT rose by 126 and 178 request-ms. In the paired baseline repeats, that workload's full-cohort difference was $-571$ request-ms. Across all workloads in the fixed-clock sensitivity, 15 of 16 repeated baseline controls differed in later allocations, and three exhibited a directional sign flip even without the swap. The focal gains were more stable than the aggregate signs. These observations motivate tighter native timing controls and do not identify a production rate or a robust average system-level loss.
 
-In the ordinary whole-policy runs each rule reserved for one request. Their aggregate reference utilities were $+2.231$ weighted seconds for the feasibility-aware rule and $-8.710$ for the four-bypass guard. Both were negative at equal TTFT weights. In the enriched runs feasibility intervened ten times and scored $-114.692$ weighted seconds, and the guard intervened four times and scored $-12.886$. Whole-policy scores include interactions between reservations and timing variation across engine runs.
+\section{Historical evidence and limitations}
 
-\clearpage
-\section{Interpretation and scope}
+The archived Fairway study supplies a native premise under a different scope. In seven completed T4 holdout blocks, 16 matched first-chunk reservations all advanced the target's dispatch by at least 100 ms and two increased its TTFT by 249\,ms and 17\,ms. The smaller case is within observed replay variation. Both trigger rules missed all four sampled interventions meeting the historical reference-weight objective. Those runs generated one output token per request and promoted the oldest request with a capped allocation. One of two distinct windows contributed most of the long-request first-dispatch wait underlying the reported 81.1\% pre-head share. The archived simulator matched the native head/admission sequence in four of 14 comparisons.
 
-The feasibility probe tells the scheduler whether the head can receive a first chunk. Choosing when to use that ability requires anticipating which work the reservation will displace. The two rules tested here missed the worthwhile ordinary cases. Those cases concern one distinct target, below the protocol's two-target threshold for changing default Fairway. Continuing service by later-ranked requests accompanied the four reference-positive misses in the complete blocks. That association motivates a question about predicting opportunity cost, and the observed evidence leaves the criterion for testing persistent displacement debt unmet.
+The new model fixes simplified cache geometry and a recomputation rule, has no calibrated GPU timing, and uses finite synthetic streams. It can demonstrate logical possibilities and guide measurements. Its effect sizes and selected-site rates do not estimate production prevalence. We do not infer absolute SLO capacity or tenant fairness. Near-saturation results are sensitive to the finite arrival horizon, cache rules and continuation policy. Selection on baseline-generated states restricts what can be said about recurrent policy use.
 
-The native study uses one workload, one model and GPU type, one generated token per request, and single-process step-boundary ingress. Choice of window, enrichment and selection within bypass-count bins all condition the estimates. The largest absolute TTFT difference among 295 request-pair observations completed before divergence in both holdout arms was 100\,ms, illustrating residual wall-clock variation despite matched scheduler history. The two-hour cap left block 8 incomplete and all second repeats unstarted. Two valid pairs from that partial block are reported separately. Repeat variation under fixed holdout conditions and behavior under native KV or slot pressure remain unverified. The evidence concerns the tested policies and workload. A dispatch-delay guarantee would require explicit bounds on the interval to a feasible allocation.
+Native verification should measure same-state, same-action pairs under an independent wall-clock arrival stream and include sham branches to quantify timing variation. It should compare matched contexts on current vLLM, including optional cache-aware admission and full-input KV checks, and report all eligible, failed and censored trials. Replication should prespecify a meaningful effect margin, separate already-running token timing from pending TTFT, and include multiple models and trace families.
 
-Fairway discusses carrying lane charges across steps \cite{fairway}. VTC and DLPM account for service or deficit across clients \cite{vtc,dlpm}. FairInference constructs a shadow reference for token latency \cite{fairinference}. The unit here is one waiting request at one contested admission, and the measured tradeoff includes the TTFT of all offered requests in its window.
+\section{Conclusion}
 
-\textbf{Artifact.}
-The repository contains the dated protocol, locked configurations, code, per-request results, portable replay exports and a standalone T4 notebook. Its README gives a CPU-only verification path for reproducing the reported tables from the completed runs.
+An individual gain, a gain for the visible queue, and a gain over all offered work are separate empirical quantities. Following both arms to a specified horizon reveals where those quantities disagree and whether the difference is carried by already-present or future requests. In the tested model, an early aggregate benefit can coexist with considerable uncertainty at drain. A native rate of horizon disagreement under production arrivals remains an open measurement question.
 
-\begingroup\small\setlength{\parskip}{0pt}
-\begin{thebibliography}{9}\setlength{\itemsep}{1pt}
-\bibitem{fairway} H. Alikhani, N. Takbir, M. Khajavi, R. Bhattacharjya, S. Abdu Jyothi, and N. Dutt. \src{https://arxiv.org/abs/2611.02082}{Fairway: Load-Aware KV Cache Reuse for LLM Prefill Scheduling}. 2026.
-\bibitem{mooncake} R. Qin et al. \src{https://www.usenix.org/conference/fast25/presentation/qin}{Mooncake: Trading More Storage for Less Computation---A KVCache-centric Architecture for Serving LLM Chatbot}. FAST 2025. \src{https://github.com/kvcache-ai/Mooncake/tree/3cca71daccf2a7afb8fe3f0295358f70e3a69fdb/FAST25-release}{Pinned tool-agent trace release}.
-\bibitem{vllm} vLLM project. \src{https://github.com/vllm-project/vllm/blob/v0.16.0/vllm/v1/core/sched/scheduler.py}{v0.16.0 scheduler source}.
-\bibitem{vtc} Y. Sheng et al. \src{https://www.usenix.org/conference/osdi24/presentation/sheng}{Fairness in Serving Large Language Models}. OSDI 2024.
-\bibitem{dlpm} S. Cao et al. \src{https://arxiv.org/abs/2501.14312}{Locality-aware Fair Scheduling in LLM Serving}. 2025.
-\bibitem{fairinference} D. Bali et al. \src{https://arxiv.org/abs/2609.18112}{Token Latency Fairness: Performance Isolation for Multi-Tenant LLM Serving}. 2026.
-\end{thebibliography}
-\endgroup
+\bibliographystyle{plain}
+\bibliography{references}
 \end{document}
